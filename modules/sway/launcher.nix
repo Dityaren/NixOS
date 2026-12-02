@@ -11,15 +11,15 @@
 
       environment.etc."fuzzel/fuzzel.ini".text = ''
         [main]
-        anchor = bottom-left
+        anchor = bottom
         font=${font.monospace.name}:size=${toString font.sizes.popups}
         terminal=${pkgs.foot}/bin/foot -e
         icons-enabled=true
         prompt="> "
         width=40
         lines=10
-        x-margin = 20
-        y-margin = 10
+        x-margin = 0
+        y-margin = 0
 
         [colors]
         background=${c.base00}f2
