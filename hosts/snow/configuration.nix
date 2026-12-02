@@ -35,6 +35,8 @@
         self.nixosModules.dmm
       ];
 
+      services.tailscale.enable = true;
+
       nvim = {
         enable = true;
         packageNames = [ "nvim" ];
