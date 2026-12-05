@@ -21,7 +21,7 @@
         self.nixosModules.ly
         self.nixosModules.xdg
         self.nixosModules.nixcats
-        self.nixosModules.spicetify
+        # self.nixosModules.spicetify
         self.nixosModules.gaming
         self.nixosModules.screenshot
         self.nixosModules.fish
@@ -32,10 +32,10 @@
         self.nixosModules.sway
         self.nixosModules.stylix
         self.nixosModules.ffmpeg
-        self.nixosModules.dmm
+        # self.nixosModules.dmm
       ];
 
-      services.tailscale.enable = true;
+      # services.tailscale.enable = true;
 
       nvim = {
         enable = true;
@@ -142,7 +142,6 @@
 
       environment = {
         systemPackages = with pkgs; [
-          obsidian
           # Development
           devenv
           gh
@@ -156,7 +155,7 @@
 
           # Desktop
           brightnessctl
-          libreoffice
+          # libreoffice
           sioyek
 
           # Multimedia
