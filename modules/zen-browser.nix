@@ -6,7 +6,7 @@
     {
       home-manager.users.${vars.username} = {
         imports = [
-          inputs.zen-browser.homeModules.beta
+          inputs.zen-browser.homeModules.twilight
         ];
 
         stylix.targets.zen-browser.profileNames = [ "default" ];
@@ -21,6 +21,31 @@
             DisablePocket = true;
             DontCheckDefaultBrowser = true;
             OfferToSaveLogins = false;
+
+            DisableRemoteImprovements = true;
+
+            EnableTrackingProtection = {
+              Value = true;
+              Locked = true;
+              Category = "strict";
+              Fingerprinting = true;
+              SuspectedFingerprinting = true;
+              Cryptomining = true;
+              EmailTracking = true;
+              BaselineExceptions = true;
+              ConvenienceExceptions = false;
+            };
+
+            HttpsOnlyMode = "force_enabled";
+
+            DNSOverHTTPS = {
+              Enabled = true;
+              ProviderURL = "https://dns.quad9.net/dns-query";
+              Locked = true;
+              Fallback = false;
+            };
+
+            SearchSuggestEnabled = false;
           };
 
           profiles.default = {
