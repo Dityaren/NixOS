@@ -143,41 +143,48 @@
       };
 
       environment = {
-        systemPackages = with pkgs; [
-          # Development
-          devenv
-          gh
-          git
-          helix
-          nodejs_24
-          corepack_24
-          pkg-config
-          stdenv.cc.cc
-          openssl
+        environment.systemPackages =
+          (with pkgs; [
+            # Development
+            gh
+            git
+            pkg-config
+            stdenv.cc.cc
+            openssl
 
-          # Desktop
-          brightnessctl
-          # libreoffice
-          sioyek
+            # Desktop
+            brightnessctl
+            sioyek
 
-          # Multimedia
-          alsa-utils
-          legcord
-          vlc
+            # Multimedia
+            alsa-utils
+            vlc
 
-          # Virtualization
-          qemu
-          virt-manager
-          docker-compose
+            # Virtualization
+            qemu
+            virt-manager
+            docker-compose
 
-          # Utilities
-          jq
-          nnn
-          qbittorrent-enhanced
-          sqlit-tui
-          tmux
-          wget
-        ];
+            # Utilities
+            jq
+            nnn
+            sqlit-tui
+            tmux
+            wget
+          ])
+          ++ (with pkgs.unstable; [
+            # Development
+            devenv
+            helix
+            nodejs_24
+            corepack_24
+
+            # Multimedia / Desktop
+            legcord
+
+            # Utilities
+            qbittorrent-enhanced
+          ]);
 
         variables = {
           BROWSER = "zen-beta";
