@@ -1,44 +1,55 @@
 { ... }:
 {
   flake.nixosModules.sway-terminal =
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      vars,
+      ...
+    }:
     let
-      c = config.lib.stylix.colors;
       font = config.stylix.fonts;
+      cache = "/home/${vars.username}/.cache/theme";
     in
     {
       environment.systemPackages = [ pkgs.foot ];
 
+      theme.templates.foot = {
+        out = "foot.ini";
+        text = c: ''
+          [colors-dark]
+          alpha=${toString config.stylix.opacity.terminal}
+          foreground=${c.base05}
+          background=${c.base00}
+          regular0=${c.base00}
+          regular1=${c.base08}
+          regular2=${c.base0B}
+          regular3=${c.base0A}
+          regular4=${c.base0D}
+          regular5=${c.base0E}
+          regular6=${c.base0C}
+          regular7=${c.base05}
+          bright0=${c.base03}
+          bright1=${c.base08}
+          bright2=${c.base0B}
+          bright3=${c.base0A}
+          bright4=${c.base0D}
+          bright5=${c.base0E}
+          bright6=${c.base0C}
+          bright7=${c.base07}
+        '';
+      };
+
       environment.etc."foot/foot.ini".text = ''
         [main]
+        include=${cache}/foot.ini
         font=${font.monospace.name}:size=${toString font.sizes.terminal}
         pad=8x8
-
-        [colors-dark]
-        alpha=${toString config.stylix.opacity.terminal}
-        foreground=${c.base05}
-        background=${c.base00}
-        regular0=${c.base00}
-        regular1=${c.base08}
-        regular2=${c.base0B}
-        regular3=${c.base0A}
-        regular4=${c.base0D}
-        regular5=${c.base0E}
-        regular6=${c.base0C}
-        regular7=${c.base05}
-        bright0=${c.base03}
-        bright1=${c.base08}
-        bright2=${c.base0B}
-        bright3=${c.base0A}
-        bright4=${c.base0D}
-        bright5=${c.base0E}
-        bright6=${c.base0C}
-        bright7=${c.base07}
       '';
 
+      # No foot server: a server loads its colors once, a plain `foot` reads them on every start.
       environment.etc."sway/config.d/10-terminal.conf".text = ''
-        set $term ${pkgs.foot}/bin/footclient
-        exec ${pkgs.foot}/bin/foot --server --config=/etc/foot/foot.ini
+        set $term ${pkgs.foot}/bin/foot --config=/etc/foot/foot.ini
         bindsym $mod+t exec $term
       '';
     };
