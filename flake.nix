@@ -7,6 +7,12 @@
     spicetify-nix.url = "github:Gerg-L/spicetify-nix";
     nixCats.url = "github:BirdeeHub/nixCats-nvim";
 
+    nvim = {
+      url = "github:dityaren/nvim";
+      inputs.nixCats.follows = "nixCats";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     aagl = {
       url = "github:ezKEa/aagl-gtk-on-nix";
       inputs.nixpkgs.follows = "nixpkgs";

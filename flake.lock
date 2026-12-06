@@ -354,6 +354,29 @@
         "type": "github"
       }
     },
+    "nvim": {
+      "inputs": {
+        "nixCats": [
+          "nixCats"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796547883,
+        "narHash": "sha256-RyQaEIGX/mdbwBAOu/s64iJBb1UWybTiuQkdQjZqzXM=",
+        "owner": "dityaren",
+        "repo": "nvim",
+        "rev": "bc0a9ce492796f7d130ed2584cd3255e8075bbc9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dityaren",
+        "repo": "nvim",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "aagl": "aagl",
@@ -364,6 +387,7 @@
         "nixCats": "nixCats",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "nvim": "nvim",
         "spicetify-nix": "spicetify-nix",
         "stylix": "stylix",
         "zen-browser": "zen-browser"

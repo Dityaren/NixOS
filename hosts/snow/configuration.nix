@@ -22,7 +22,7 @@
         self.nixosModules.ideapad-conservative-mode
         self.nixosModules.ly
         self.nixosModules.lutris
-        self.nixosModules.nixcats
+        self.nixosModules.nvim
         self.nixosModules.nvidia
         self.nixosModules.power-management
         self.nixosModules.screenshot
@@ -38,11 +38,6 @@
       ];
 
       # services.tailscale.enable = true;
-
-      nvim = {
-        enable = true;
-        packageNames = [ "nvim" ];
-      };
 
       nixpkgs.config.allowUnfree = true;
 
