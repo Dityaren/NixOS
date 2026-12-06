@@ -44,14 +44,14 @@
         packageNames = [ "nvim" ];
       };
 
-      programs.nix-ld.enable = true;
-      programs.nix-ld.libraries = with pkgs; [
-        nodejs_24
-        corepack_24
-        stdenv.cc.cc
-        openssl
-        pkg-config
-      ];
+      programs.nix-ld = {
+        enable = true;
+
+        libraries = with pkgs; [
+          stdenv.cc.cc
+          openssl
+        ];
+      };
 
       programs.direnv = {
         enable = true;
