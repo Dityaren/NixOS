@@ -12,28 +12,28 @@
     }:
     {
       imports = [
-        self.nixosModules.hardware
-        self.nixosModules.ideapad-conservative-mode
-
-        self.nixosModules.home-manager
-        self.nixosModules.audio
-        self.nixosModules.nvidia
-        self.nixosModules.ly
-        self.nixosModules.xdg
-        self.nixosModules.nixcats
-        # self.nixosModules.spicetify
-        self.nixosModules.gaming
-        self.nixosModules.screenshot
-        self.nixosModules.fish
-        self.nixosModules.zen-browser
-        self.nixosModules.power-management
-        self.nixosModules.tmux
         self.nixosModules.anime-game-launcher
-        self.nixosModules.sway
-        self.nixosModules.stylix
+        self.nixosModules.audio
         self.nixosModules.ffmpeg
-        # self.nixosModules.dmm
+        self.nixosModules.fish
+        self.nixosModules.gaming
+        self.nixosModules.hardware
+        self.nixosModules.home-manager
+        self.nixosModules.ideapad-conservative-mode
+        self.nixosModules.ly
         self.nixosModules.lutris
+        self.nixosModules.nixcats
+        self.nixosModules.nvidia
+        self.nixosModules.power-management
+        self.nixosModules.screenshot
+        self.nixosModules.stylix
+        self.nixosModules.sway
+        self.nixosModules.tmux
+        self.nixosModules.xdg
+        self.nixosModules.zen-browser
+
+        # self.nixosModules.dmm
+        # self.nixosModules.spicetify
       ];
 
       # services.tailscale.enable = true;
