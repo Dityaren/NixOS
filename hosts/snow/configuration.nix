@@ -33,6 +33,7 @@
         self.nixosModules.stylix
         self.nixosModules.ffmpeg
         # self.nixosModules.dmm
+        self.nixosModules.lutris
       ];
 
       # services.tailscale.enable = true;
