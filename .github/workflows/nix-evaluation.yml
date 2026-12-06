@@ -1,0 +1,40 @@
+name: NixOS Evaluation
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    name: Evaluate snow
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Evaluate NixOS configuration
+        run: |
+          nix eval \
+            --show-trace \
+            --impure \
+            --raw \
+            '.#nixosConfigurations.snow.config.system.build.toplevel.drvPath'
+
+      - name: Build NixOS configuration
+        run: |
+          nix build \
+            --show-trace \
+            --impure \
+            --no-link \
+            '.#nixosConfigurations.snow.config.system.build.toplevel'
