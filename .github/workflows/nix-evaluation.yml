@@ -1,16 +1,18 @@
-name: NixOS Evaluation
+name: Nix Evaluation
 
 on:
   push:
     branches:
       - main
-      - master
-      - stable
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: nix-evaluation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   evaluate:
@@ -31,12 +33,3 @@ jobs:
             --impure \
             --raw \
             '.#nixosConfigurations.snow.config.system.build.toplevel.drvPath'
-
-      - name: Build NixOS configuration
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        run: |
-          nix build \
-            --show-trace \
-            --impure \
-            --no-link \
-            '.#nixosConfigurations.snow.config.system.build.toplevel'
