@@ -8,7 +8,7 @@
     nixCats.url = "github:BirdeeHub/nixCats-nvim";
 
     nvim = {
-      url = "github:myusername/nvim";
+      url = "github:dityaren/nvim";
       inputs.nixCats.follows = "nixCats";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
