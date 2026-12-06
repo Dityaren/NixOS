@@ -60,7 +60,7 @@
         ];
 
         extra-substituters = [
-          "snow-nixos.cachix.org"
+          "https://snow-nixos.cachix.org"
         ];
 
         extra-trusted-public-keys = [
