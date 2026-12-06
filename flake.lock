@@ -364,11 +364,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796547883,
-        "narHash": "sha256-RyQaEIGX/mdbwBAOu/s64iJBb1UWybTiuQkdQjZqzXM=",
+        "lastModified": 1796549440,
+        "narHash": "sha256-D3dc2l/Qqvj67wBIzcgYVfJbCpqrmGSAX7vpANtss9g=",
         "owner": "dityaren",
         "repo": "nvim",
-        "rev": "bc0a9ce492796f7d130ed2584cd3255e8075bbc9",
+        "rev": "3201b187c7b193680e9a0eed1b870d84aa1a4b5f",
         "type": "github"
       },
       "original": {
