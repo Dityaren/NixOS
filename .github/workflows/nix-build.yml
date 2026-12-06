@@ -32,6 +32,5 @@ jobs:
         run: |
           nix build \
             --show-trace \
-            --impure \
             --no-link \
             '.#nixosConfigurations.snow.config.system.build.toplevel'

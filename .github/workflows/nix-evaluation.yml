@@ -30,6 +30,5 @@ jobs:
         run: |
           nix eval \
             --show-trace \
-            --impure \
             --raw \
             '.#nixosConfigurations.snow.config.system.build.toplevel.drvPath'
