@@ -157,7 +157,7 @@ in
       packageDefinitions
       extra_pkg_config
       ;
-    inherit (inputs) nixpkgs;
+    inherit (inputs) nixpkgs-unstable;
     dependencyOverlays = [ ];
   };
 }
