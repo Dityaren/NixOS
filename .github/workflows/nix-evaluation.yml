@@ -33,6 +33,7 @@ jobs:
             '.#nixosConfigurations.snow.config.system.build.toplevel.drvPath'
 
       - name: Build NixOS configuration
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: |
           nix build \
             --show-trace \
