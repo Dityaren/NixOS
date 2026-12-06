@@ -29,6 +29,7 @@
         self.nixosModules.stylix
         self.nixosModules.sway
         self.nixosModules.tmux
+        self.nixosModules.unstable-packages
         self.nixosModules.xdg
         self.nixosModules.zen-browser
 
