@@ -44,20 +44,6 @@
         packageNames = [ "nvim" ];
       };
 
-      programs.nix-ld = {
-        enable = true;
-
-        libraries = with pkgs; [
-          stdenv.cc.cc
-          openssl
-        ];
-      };
-
-      programs.direnv = {
-        enable = true;
-        nix-direnv.enable = true;
-      };
-
       nixpkgs.config.allowUnfree = true;
 
       boot = {
@@ -88,8 +74,6 @@
           "2620:fe::9"
         ];
       };
-
-      programs.nm-applet.enable = true;
 
       time.timeZone = "Asia/Jakarta";
 
@@ -131,15 +115,33 @@
         podman.enable = true;
       };
 
-      programs.obs-studio = {
-        enable = true;
-        package = pkgs.obs-studio.override {
-          cudaSupport = true;
+      programs = {
+        nix-ld = {
+          enable = true;
+
+          libraries = with pkgs; [
+            stdenv.cc.cc
+            openssl
+          ];
         };
-        plugins = with pkgs.obs-studio-plugins; [
-          wlrobs
-          obs-pipewire-audio-capture
-        ];
+
+        direnv = {
+          enable = true;
+          nix-direnv.enable = true;
+        };
+
+        nm-applet.enable = true;
+
+        obs-studio = {
+          enable = true;
+          package = pkgs.obs-studio.override {
+            cudaSupport = true;
+          };
+          plugins = with pkgs.obs-studio-plugins; [
+            wlrobs
+            obs-pipewire-audio-capture
+          ];
+        };
       };
 
       environment = {
