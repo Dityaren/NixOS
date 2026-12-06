@@ -145,7 +145,7 @@
       };
 
       environment = {
-        environment.systemPackages =
+        systemPackages =
           (with pkgs; [
             # Development
             gh
