@@ -3,19 +3,42 @@
 {
   flake.nixosModules.tmux =
     {
-      config,
       vars,
       pkgs,
       ...
     }:
     let
-      c = config.lib.stylix.colors.withHashtag;
+      cache = "/home/${vars.username}/.cache/theme";
 
       gitBranch = pkgs.writeShellScript "tmux-git-branch" ''
         ${pkgs.git}/bin/git -C "$1" branch --show-current 2>/dev/null
       '';
     in
     {
+      theme.templates.tmux = {
+        out = "tmux.conf";
+        text = c: ''
+          # bg=default lets the terminal's own background (and its opacity) show through.
+          set -g status-style "bg=default,fg=#${c.base03}"
+          set -g status-left "#[fg=#${c.base04}]#S #[fg=#${c.base0D}]#{?client_prefix,• ,}"
+          setw -g window-status-format "#[fg=#${c.base03}] #I:#W "
+          setw -g window-status-current-format "#[fg=#${c.base05},bold] #I:#W#{?window_zoomed_flag,+,} "
+          set -g status-right "#[fg=#${c.base03}]#(${gitBranch} '#{pane_current_path}')  #[fg=#${c.base04}]%H:%M"
+          set -g pane-border-style "fg=#${c.base02}"
+          set -g pane-active-border-style "fg=#${c.base0D}"
+          set -g message-style "bg=default,fg=#${c.base05}"
+          set -g message-command-style "bg=default,fg=#${c.base05}"
+          set -g mode-style "bg=#${c.base02},fg=#${c.base05}"
+        '';
+      };
+
+      # Recolor tmux servers that are already running.
+      theme.reload = ''
+        for s in "''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/tmux-$(id -u)"/*; do
+          [ -S "$s" ] && ${pkgs.tmux}/bin/tmux -S "$s" source-file -q ${cache}/tmux.conf || true
+        done
+      '';
+
       home-manager.users.${vars.username} = {
         stylix.targets.tmux.enable = false;
 
@@ -66,33 +89,18 @@
             bind r source-file ~/.config/tmux/tmux.conf \; display-message "reloaded"
 
             # ---- status: flat, transparent, no icons or blocks ----
-            # bg=default lets the terminal's own background (and its opacity) show through.
+            # Layout only; the colors come from the wallpaper (theme.templates.tmux).
             set -g status on
             set -g status-position bottom
             set -g status-interval 10
             set -g status-justify left
             set -g status-left-length 40
             set -g status-right-length 60
-            set -g status-style "bg=default,fg=${c.base03}"
-
-            # left: session name, accent dot while the prefix is active
-            set -g status-left "#[fg=${c.base04}]#S #[fg=${c.base0D}]#{?client_prefix,• ,}"
-
-            # windows: dim, active one bright
             setw -g window-status-separator ""
-            setw -g window-status-format "#[fg=${c.base03}] #I:#W "
-            setw -g window-status-current-format "#[fg=${c.base05},bold] #I:#W#{?window_zoomed_flag,+,} "
-
-            # right: git branch (only in a repo), time
-            set -g status-right "#[fg=${c.base03}]#(${gitBranch} '#{pane_current_path}')  #[fg=${c.base04}]%H:%M"
-
             set -g pane-border-lines single
-            set -g pane-border-style "fg=${c.base02}"
-            set -g pane-active-border-style "fg=${c.base0D}"
 
-            set -g message-style "bg=default,fg=${c.base05}"
-            set -g message-command-style "bg=default,fg=${c.base05}"
-            set -g mode-style "bg=${c.base02},fg=${c.base05}"
+            # Wallpaper colors; -q so tmux still starts if the file does not exist yet.
+            source-file -q ${cache}/tmux.conf
 
             setw -g automatic-rename on
             setw -g automatic-rename-format "#{b:pane_current_path}"
