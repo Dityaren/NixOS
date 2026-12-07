@@ -11,12 +11,9 @@
         autoEnable = true;
         polarity = "dark";
 
-        # Fixed scheme. It only colors what cannot recolor at runtime (tmux, fish, zen,
-        # spicetify, slurp, ...). The sway desktop (sway, bar, foot, fuzzel, mako, swaylock)
-        # takes its colors from the wallpaper at runtime, see modules/sway/theme.nix.
-        # No wallpaper is read at build time, so a normal (pure) rebuild works.
         image = null;
-        base16Scheme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
+        # fallback colorscheme if the image is not available
+        base16Scheme = "${pkgs.base16-schemes}/share/themes/ashes.yaml";
 
         fonts = {
           monospace = {
