@@ -33,7 +33,7 @@
         include=${cache}/fuzzel.ini
         anchor = bottom
         font=${font.monospace.name}:size=${toString font.sizes.popups}
-        terminal=${pkgs.foot}/bin/foot --config=/etc/foot/foot.ini -e
+        terminal=${pkgs.foot}/bin/foot --config=${cache}/foot.ini -e
         icons-enabled=true
         prompt="> "
         width=40
