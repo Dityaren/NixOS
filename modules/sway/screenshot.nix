@@ -1,9 +1,13 @@
 { ... }:
 {
   flake.nixosModules.sway-screenshot =
-    { config, pkgs, ... }:
+    {
+      pkgs,
+      vars,
+      ...
+    }:
     let
-      c = config.lib.stylix.colors;
+      cache = "/home/${vars.username}/.cache/theme";
       swaymsg = "${pkgs.sway}/bin/swaymsg";
       jq = "${pkgs.jq}/bin/jq";
 
@@ -19,7 +23,10 @@
         out=""
         case "$mode" in
           region)
-            geom=$(${pkgs.slurp}/bin/slurp -b ${c.base00}66 -c ${c.base0D}ff -s ${c.base0D}33 -w 2) || exit 0
+            # Selection colors come from the wallpaper palette (theme.templates.slurp).
+            read -r slurp_args < "${cache}/slurp-args" || slurp_args=""
+            # shellcheck disable=SC2086
+            geom=$(${pkgs.slurp}/bin/slurp $slurp_args) || exit 0
             ;;
           window)
             geom=$(${swaymsg} -t get_tree | ${jq} -r '.. | objects | select(.focused == true) | .rect | "\(.x),\(.y) \(.width)x\(.height)"' | head -n1)
@@ -51,6 +58,11 @@
     in
     {
       environment.systemPackages = [ screenshot ];
+
+      theme.templates.slurp = {
+        out = "slurp-args";
+        text = c: "-b ${c.base00}66 -c ${c.base0D}ff -s ${c.base0D}33 -w 2\n";
+      };
 
       environment.etc."sway/config.d/50-screenshot.conf".text = ''
         # Print = region, Ctrl+Print = full screen, Mod+Print = active window.
