@@ -1,47 +1,44 @@
 { ... }:
 {
   flake.nixosModules.sway-wallpaper =
-    { config, pkgs, ... }:
+    {
+      pkgs,
+      vars,
+      ...
+    }:
     let
-      swaymsg = "${pkgs.sway}/bin/swaymsg";
+      cache = "/home/${vars.username}/.cache/theme";
 
+      # Only picks. `theme-apply IMAGE` remembers the choice, renders the colors, writes
+      # ~/.cache/theme/wallpaper.conf and reloads sway once, so colors and wallpaper switch
+      # together and survive every later reload/login without a re-apply.
       wallpaper = pkgs.writeShellScriptBin "wallpaper" ''
         dir="''${WALLPAPER_DIR:-$HOME/Pictures/wallpapers}"
-        state="''${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper/session.json"
 
-        apply() { ${swaymsg} "output * bg \"$1\" fill" >/dev/null; }
-
-        case "''${1:-pick}" in
-          restore)
-            [ -f "$state" ] || exit 0
-            img=$(sed -n 's/.*"wallpaperPath": *"\(.*\)".*/\1/p' "$state")
-            [ -f "$img" ] && apply "$img"
-            ;;
-          pick)
-            choice=$(find -L "$dir" -type f \
-                \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
-                | sort | sed "s|^$dir/||" \
-                | ${pkgs.fuzzel}/bin/fuzzel --dmenu --config /etc/fuzzel/fuzzel.ini) || exit 0
-            [ -n "$choice" ] || exit 0
-            img="$dir/$choice"
-            mkdir -p "$(dirname "$state")"
-            printf '{"wallpaperPath": "%s"}\n' "$img" > "$state"
-            apply "$img"
-            # Regenerate colors from the new wallpaper and reload sway. A reload resets the
-            # outputs to the config, so apply the wallpaper again afterwards.
-            theme-apply "$img"
-            apply "$img"
-            ;;
-        esac
+        choice=$(find -L "$dir" -type f \
+            \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+            | sort | sed "s|^$dir/||" \
+            | ${pkgs.fuzzel}/bin/fuzzel --dmenu --config /etc/fuzzel/fuzzel.ini) || exit 0
+        [ -n "$choice" ] || exit 0
+        exec theme-apply "$dir/$choice"
       '';
     in
     {
       environment.systemPackages = [ wallpaper ];
 
+      # Fallback background (no wallpaper picked yet) in the current palette, so it also
+      # matches the bar/borders instead of the fixed Stylix color.
+      theme.templates.sway-bg = {
+        out = "sway-bg.conf";
+        text = c: ''
+          output * bg #${c.base00} solid_color
+        '';
+      };
+
       environment.etc."sway/config.d/05-wallpaper.conf".text = ''
-        output * bg #${config.lib.stylix.colors.base00} solid_color
-        # Restore the last picked wallpaper (colors are already in ~/.cache/theme).
-        exec ${wallpaper}/bin/wallpaper restore
+        include ${cache}/sway-bg.conf
+        # Written by theme-apply; overrides the solid color once a wallpaper was picked.
+        include ${cache}/wallpaper.conf
         bindsym $mod+Shift+w exec ${wallpaper}/bin/wallpaper
       '';
     };
