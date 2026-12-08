@@ -133,6 +133,7 @@
     in
     {
       imports = with self.nixosModules; [
+        sway-theme
         sway-wallpaper
         sway-terminal
         sway-notifications

@@ -3,15 +3,26 @@
 {
   flake.nixosModules.fish =
     {
-      config,
+      lib,
       vars,
       pkgs,
       ...
     }:
     let
-      c = config.lib.stylix.colors.withHashtag;
+      cache = "/home/${vars.username}/.cache/theme";
     in
     {
+      # fzf reads its colors from here on every run, so open shells follow the wallpaper too.
+      theme.templates.fzf = {
+        out = "fzf";
+        text = c: ''
+          --color=bg:-1,bg+:-1,gutter:-1,fg:#${c.base03},fg+:#${c.base05}
+          --color=hl:#${c.base0D},hl+:#${c.base0D},info:#${c.base03}
+          --color=prompt:#${c.base0D},pointer:#${c.base0D},marker:#${c.base0D}
+          --color=spinner:#${c.base03},header:#${c.base03},border:#${c.base02}
+        '';
+      };
+
       programs.fish.enable = true;
 
       environment.systemPackages = with pkgs; [
@@ -22,7 +33,14 @@
       ];
 
       home-manager.users.${vars.username} = {
+        # if using stylix build color enable these
+        stylix.targets.fish.enable = false;
+        stylix.targets.starship.enable = false;
         stylix.targets.fzf.enable = false;
+
+        home.sessionVariables = {
+          BAT_THEME = "ansi";
+        };
 
         programs.fish = {
           enable = true;
@@ -122,25 +140,39 @@
             update = "nix flake update --flake ${vars.flakeRoot}";
           };
 
-          interactiveShellInit = ''
-            set -g fish_greeting
+          interactiveShellInit = lib.mkMerge [
+            (''
+              set -g fish_greeting
 
-            fish_vi_key_bindings
+              fish_vi_key_bindings
 
-            set -gx EDITOR nvim
-            set -gx VISUAL nvim
+              set -gx EDITOR nvim
+              set -gx VISUAL nvim
 
-            set -gx PAGER less
-            set -gx LESS "-R"
+              set -gx PAGER less
+              set -gx LESS "-R"
 
-            set -gx DEVENV_TUI false
+              set -gx DEVENV_TUI false
 
-            starship init fish | source
+              # Wallpaper colors for fzf (only if the sway session has rendered them).
+              test -f ${cache}/fzf; and set -gx FZF_DEFAULT_OPTS_FILE ${cache}/fzf
 
-            bind -M insert \ct fzf_file_widget
-            bind -M insert \ec fzf_directory_widget
-            bind -M insert \cr fzf_history_widget
-          '';
+              starship init fish | source
+
+              bind -M insert \ct fzf_file_widget
+              bind -M insert \ec fzf_directory_widget
+              bind -M insert \cr fzf_history_widget
+            '')
+
+            # Runs after every other init snippet (mkAfter), including Stylix's base16 hook if
+            # it is ever active: re-apply the wallpaper palette so a new shell never leaves the
+            # terminal on the fixed scheme. Skipped inside tmux (tmux owns its pane palette).
+            (lib.mkAfter ''
+              if test -z "$TMUX"; and test -f ${cache}/osc.sh
+                sh ${cache}/osc.sh
+              end
+            '')
+          ];
 
           plugins = [
             {
@@ -182,23 +214,6 @@
           enableFishIntegration = false;
 
           defaultCommand = "fd --type f --hidden --follow --exclude .git";
-
-          colors = {
-            bg = "-1";
-            "bg+" = "-1";
-            gutter = "-1";
-            fg = c.base03;
-            "fg+" = c.base05;
-            hl = c.base0D;
-            "hl+" = c.base0D;
-            info = c.base03;
-            prompt = c.base0D;
-            pointer = c.base0D;
-            marker = c.base0D;
-            spinner = c.base03;
-            header = c.base03;
-            border = c.base02;
-          };
 
           defaultOptions = [
             "--height=~30%"
