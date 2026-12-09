@@ -2,18 +2,26 @@
 {
   flake.nixosModules.sway-rules =
     { ... }:
-    {
-      environment.etc."sway/config.d/70-rules.conf".text = ''
-        for_window [app_id="(?i)net\.lutris\.lutris"] floating enable, resize set 1100 700, move position center
-        for_window [class="(?i)^lutris$"] floating enable, resize set 1100 700, move position center
-        for_window [app_id="(?i)^moe\.launcher\..*"] floating enable, resize set 900 600, move position center
-        for_window [app_id="(?i)pavucontrol"] floating enable, resize set 800 500, move position center
-        for_window [app_id="(?i)blueman-manager|\.blueman-manager-wrapped"] floating enable, resize set 600 450, move position center
-        for_window [app_id="(?i)nm-connection-editor"] floating enable, resize set 700 500, move position center
-        for_window [app_id="(?i)org\.gnome\.nautilus"] floating enable, resize set 1000 650, move position center
-        for_window [app_id="(?i)org\.gnome\.loupe"] floating enable, resize set 900 650, move position center
-        for_window [window_role="(pop-up|dialog|task_dialog|bubble)"] floating enable, move position center
-        for_window [title="(?i)picture-in-picture"] floating enable, sticky enable
+    let
+      float = w: h: "floating enable, resize set ${w} ${h}, move position center";
+      both = match: action: ''
+        for_window [app_id="${match}"] ${action}
+        for_window [class="${match}"] ${action}
       '';
+    in
+    {
+      environment.etc."sway/config.d/70-rules.conf".text =
+        both "(?i)^net\\.lutris\\.lutris$" (float "1100" "700")
+        + both "(?i)^lutris$" (float "1100" "700")
+        + both "(?i)^moe\\.launcher\\..*" (float "900" "600")
+        + both "(?i)^pavucontrol$" (float "800" "500")
+        + both "(?i)^(blueman-manager|\\.blueman-manager-wrapped)$" (float "600" "450")
+        + both "(?i)^nm-connection-editor$" (float "700" "500")
+        + both "(?i)^org\\.gnome\\.nautilus$" (float "1000" "650")
+        + both "(?i)^org\\.gnome\\.loupe$" (float "900" "650")
+        + ''
+          for_window [window_role="(pop-up|dialog|task_dialog|bubble)"] floating enable, move position center
+          for_window [title="(?i)picture-in-picture"] floating enable, sticky enable
+        '';
     };
 }

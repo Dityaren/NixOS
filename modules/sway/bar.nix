@@ -20,6 +20,7 @@
         spacing = 0;
 
         modules-left = [
+          "custom/launcher"
           "sway/workspaces"
           "sway/mode"
         ];
@@ -51,6 +52,12 @@
               value = [ ];
             }) (lib.range 1 9)
           );
+        };
+
+        "custom/launcher" = {
+          format = "󰀻";
+          tooltip = false;
+          on-click = "launcher -show drun";
         };
 
         "sway/mode".format = "{}";
@@ -115,28 +122,42 @@
             color: @fg;
           }
 
-          #workspaces button {
-            padding: 0 9px;
-            margin: 0 1px;
-            color: @dim;
-            background: transparent;
-            border-bottom: 2px solid transparent;
+          #custom-launcher,
+          #workspaces {
+            margin: 4px 4px 4px 6px;
+            background: alpha(@surface, 0.6);
           }
 
-          #workspaces button:hover {
+          #custom-launcher {
+            padding: 0 12px;
             color: @fg;
           }
 
+          #workspaces {
+            margin-left: 0;
+            padding: 2px;
+          }
+
+          #workspaces button {
+            padding: 0 10px;
+            margin: 0 1px;
+            color: @fg;
+            background: transparent;
+          }
+
+          #workspaces button:hover {
+            background: alpha(@fg, 0.12);
+          }
+
           #workspaces button.focused {
-            color: @accent;
-            background: alpha(@accent, 0.18);
-            border-bottom: 2px solid @accent;
-            text-shadow: 0 0 6px alpha(@accent, 0.8);
+            color: @bg;
+            background: @fg;
+            font-weight: bold;
           }
 
           #workspaces button.urgent {
-            color: @urgent;
-            border-bottom: 2px solid @urgent;
+            color: @bg;
+            background: @urgent;
           }
 
           #mode {
