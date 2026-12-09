@@ -182,6 +182,7 @@
         sway-launcher
         sway-effects
         sway-rules
+        sway-window-mode
         sway-lock-idle
       ];
 
