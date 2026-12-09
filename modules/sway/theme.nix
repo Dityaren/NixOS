@@ -47,7 +47,6 @@
         '') names
       );
 
-      # Same slot order as foot: 16 ANSI colors.
       ansi = c: [
         c.base00
         c.base08
@@ -67,7 +66,6 @@
         c.base07
       ];
 
-      # Recolors terminals that are already open (OSC 4/10/11/12).
       oscScript =
         c:
         lib.concatStringsSep "\n" (
@@ -80,16 +78,7 @@
         )
         + "\n";
 
-      # theme-apply [--no-reload] [--if-stale] [IMAGE]
-      #   IMAGE         pick it: remember it as the wallpaper, render colors from it.
-      #   (no IMAGE)    re-render from the remembered wallpaper.
-      #   --if-stale    do nothing if the cache was already rendered by this build's templates.
-      #   --no-reload   skip the live reload (used before sway has started).
-
-      # theme-apply is run by sway's extraSessionCommands before sway reads its config, so it can
-      # create the wallpaper include and the Stylix fallback before sway starts. It is also run
-      # after a rebuild to re-render the templates if they changed since the last run.
-
+      # usage: theme-apply [--no-reload] [--if-stale] [IMAGE]
       themeApply = pkgs.writeShellScriptBin "theme-apply" ''
         export PATH="${
           lib.makeBinPath [
@@ -121,7 +110,6 @@
         fi
 
         if [ -z "$img" ]; then
-          # Nothing picked yet: the fixed Stylix fallback stays.
           [ -f "$state" ] || exit 0
           img=$(sed -n 's/.*"wallpaperPath": *"\(.*\)".*/\1/p' "$state")
           [ -f "$img" ] || exit 0
@@ -137,7 +125,6 @@
           exit 1
         fi
 
-        # Commit: wallpaper include (atomic), remembered pick, stamp.
         printf 'output * bg "%s" fill\n' "$img" > "$cache/wallpaper.conf.tmp"
         mv "$cache/wallpaper.conf.tmp" "$cache/wallpaper.conf"
         if [ "$picked" = 1 ]; then
@@ -148,7 +135,7 @@
 
         [ "$reload" = 1 ] || exit 0
 
-        ${pkgs.sway}/bin/swaymsg reload >/dev/null || true
+        ${pkgs.swayfx}/bin/swaymsg reload >/dev/null || true
         ${pkgs.mako}/bin/makoctl reload >/dev/null 2>&1 || true
 
         ${config.theme.reload}
@@ -192,10 +179,6 @@
       config = {
         environment.systemPackages = [ themeApply ];
 
-        # Before sway reads its config: make sure every file exists (Stylix colors, so the
-        # first login works before any wallpaper has been picked), then re-render from the
-        # remembered wallpaper if the templates changed since (e.g. after a rebuild), so a login
-        # never starts with stale or fallback colors next to the real wallpaper.
         programs.sway.extraSessionCommands = ''
           mkdir -p "${cacheDir}"
           ${lib.concatMapStringsSep "\n" (
@@ -211,9 +194,6 @@
           text = oscScript;
         };
 
-        # GTK3/GTK4 (libadwaita, adw-gtk3): Stylix writes gtk.css as a read-only file with fixed
-        # colors. Replace it with an import of the runtime file. Windows opened after a wallpaper
-        # change pick the new colors up; already open GTK windows keep theirs until reopened.
         theme.templates.gtk = {
           out = "gtk.css";
           text = c: ''
@@ -274,7 +254,6 @@
 
         environment.etc."sway/config.d/06-theme.conf".text = ''
           include ${cacheDir}/sway-client.conf
-          # After a rebuild + `swaymsg reload`: re-render once if the templates changed.
           exec_always ${themeApply}/bin/theme-apply --if-stale
         '';
       };

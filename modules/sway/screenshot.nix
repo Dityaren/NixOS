@@ -8,7 +8,7 @@
     }:
     let
       cache = "/home/${vars.username}/.cache/theme";
-      swaymsg = "${pkgs.sway}/bin/swaymsg";
+      swaymsg = "${pkgs.swayfx}/bin/swaymsg";
       jq = "${pkgs.jq}/bin/jq";
 
       screenshot = pkgs.writeShellScriptBin "screenshot" ''
@@ -23,9 +23,7 @@
         out=""
         case "$mode" in
           region)
-            # Selection colors come from the wallpaper palette (theme.templates.slurp).
             read -r slurp_args < "${cache}/slurp-args" || slurp_args=""
-            # shellcheck disable=SC2086
             geom=$(${pkgs.slurp}/bin/slurp $slurp_args) || exit 0
             ;;
           window)
@@ -65,8 +63,6 @@
       };
 
       environment.etc."sway/config.d/50-screenshot.conf".text = ''
-        # Print = region, Ctrl+Print = full screen, Mod+Print = active window.
-        # Add Shift to any of them to open the editor.
         bindsym Print exec ${screenshot}/bin/screenshot region
         bindsym Ctrl+Print exec ${screenshot}/bin/screenshot screen
         bindsym $mod+Print exec ${screenshot}/bin/screenshot window

@@ -3,6 +3,7 @@
   flake.nixosModules.sway-bar =
     {
       config,
+      lib,
       pkgs,
       vars,
       ...
@@ -10,57 +11,194 @@
     let
       font = config.stylix.fonts;
       cache = "/home/${vars.username}/.cache/theme";
+      wpctl = "${pkgs.wireplumber}/bin/wpctl";
 
-      status = pkgs.writeShellScript "bar-status" ''
-        bat=""
-        for b in /sys/class/power_supply/BAT*; do
-          [ -r "$b/capacity" ] && bat="$b" && break
-        done
-        while true; do
-          vol=$(${pkgs.wireplumber}/bin/wpctl get-volume @DEFAULT_AUDIO_SINK@)
-          case "$vol" in
-            *MUTED*) out="vol mute" ;;
-            *) out="vol $(echo "$vol" | ${pkgs.gawk}/bin/awk '{printf "%d", $2 * 100}')%" ;;
-          esac
-          if [ -n "$bat" ]; then
-            [ "$(cat "$bat/status")" = "Charging" ] && sign="+" || sign=""
-            out="$out | bat $(cat "$bat/capacity")%$sign"
-          fi
-          echo "$out | $(${pkgs.coreutils}/bin/date '+%a %d %b %H:%M')"
-          sleep 5
-        done
-      '';
+      waybarConfig = {
+        layer = "top";
+        position = "top";
+        height = 30;
+        spacing = 0;
+
+        modules-left = [
+          "sway/workspaces"
+          "sway/mode"
+        ];
+        modules-right = [
+          "tray"
+          "wireplumber"
+          "battery"
+          "clock"
+        ];
+
+        "sway/workspaces" = {
+          disable-scroll = true;
+          format = "{icon}";
+          format-icons = {
+            "1" = "一";
+            "2" = "二";
+            "3" = "三";
+            "4" = "四";
+            "5" = "五";
+            "6" = "六";
+            "7" = "七";
+            "8" = "八";
+            "9" = "九";
+          };
+          # always show 1-9
+          persistent-workspaces = builtins.listToAttrs (
+            map (n: {
+              name = toString n;
+              value = [ ];
+            }) (lib.range 1 9)
+          );
+        };
+
+        "sway/mode".format = "{}";
+
+        tray.spacing = 8;
+
+        wireplumber = {
+          format = "VOL {volume}%";
+          format-muted = "VOL mute";
+          scroll-step = 3;
+          on-click = "${wpctl} set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        };
+
+        battery = {
+          states = {
+            warning = 30;
+            critical = 15;
+          };
+          format = "BAT {capacity}%";
+          format-charging = "BAT {capacity}%+";
+          format-plugged = "BAT {capacity}%+";
+          tooltip-format = "{timeTo}";
+        };
+
+        clock = {
+          format = "{:%Y.%m.%d  %H:%M}";
+          tooltip-format = "<tt><small>{calendar}</small></tt>";
+        };
+      };
     in
     {
-      # The whole bar block is the runtime template (sway cannot include inside a block).
-      theme.templates.sway-bar = {
-        out = "sway-bar.conf";
+      environment.systemPackages = [ pkgs.waybar ];
+
+      fonts.packages = [
+        pkgs.noto-fonts-cjk-sans
+        pkgs.nerd-fonts.shure-tech-mono
+      ];
+
+      theme.templates.waybar = {
+        out = "waybar.css";
         text = c: ''
-          bar {
-            id main
-            position bottom
-            mode dock
-            status_command ${status}
-            font pango:${font.monospace.name} ${toString font.sizes.desktop}
-            tray_output *
-            tray_padding 4
-            # Left click opens the applet menu (swaybar's default is "Activate").
-            tray_bindsym button1 ContextMenu
-            colors {
-              background #${c.base00}
-              statusline #${c.base05}
-              separator #${c.base03}
-              focused_workspace #${c.base0D} #${c.base0D} #${c.base00}
-              active_workspace #${c.base02} #${c.base02} #${c.base05}
-              inactive_workspace #${c.base00} #${c.base00} #${c.base04}
-              urgent_workspace #${c.base08} #${c.base08} #${c.base00}
-            }
+          @define-color bg #${c.base00};
+          @define-color surface #${c.base02};
+          @define-color fg #${c.base05};
+          @define-color dim #${c.base04};
+          @define-color accent #${c.base0D};
+          @define-color warn #${c.base0A};
+          @define-color urgent #${c.base08};
+
+          * {
+            font-family: "ShureTechMono Nerd Font", "Noto Sans CJK SC";
+            font-size: ${toString (font.sizes.desktop + 1)}pt;
+            border: none;
+            border-radius: 0;
+            min-height: 0;
+            transition: none;
+            animation: none;
+          }
+
+          window#waybar {
+            background: alpha(@bg, 0.55);
+            color: @fg;
+          }
+
+          #workspaces button {
+            padding: 0 9px;
+            margin: 0 1px;
+            color: @dim;
+            background: transparent;
+            border-bottom: 2px solid transparent;
+          }
+
+          #workspaces button:hover {
+            color: @fg;
+          }
+
+          #workspaces button.focused {
+            color: @accent;
+            background: alpha(@accent, 0.18);
+            border-bottom: 2px solid @accent;
+            text-shadow: 0 0 6px alpha(@accent, 0.8);
+          }
+
+          #workspaces button.urgent {
+            color: @urgent;
+            border-bottom: 2px solid @urgent;
+          }
+
+          #mode {
+            padding: 0 10px;
+            color: @warn;
+          }
+
+          #tray,
+          #wireplumber,
+          #battery,
+          #clock {
+            padding: 0 10px;
+          }
+
+          #clock {
+            margin-right: 6px;
+          }
+
+          #wireplumber.muted {
+            color: @dim;
+          }
+
+          #battery.charging,
+          #battery.plugged {
+            color: @accent;
+          }
+
+          #battery.warning {
+            color: @warn;
+          }
+
+          #battery.critical:not(.charging) {
+            color: @urgent;
+          }
+
+          #tray > .passive {
+            -gtk-icon-effect: dim;
+          }
+
+          #tray > .needs-attention {
+            -gtk-icon-effect: highlight;
+          }
+
+          tooltip {
+            background: @bg;
+            border: 1px solid @accent;
+          }
+
+          tooltip label {
+            color: @fg;
           }
         '';
       };
 
+      environment.etc."waybar/config.jsonc".text = builtins.toJSON waybarConfig;
+
+      theme.reload = ''
+        ${pkgs.procps}/bin/pkill -USR2 -x '\.?waybar(-wrapped)?' || true
+      '';
+
       environment.etc."sway/config.d/20-bar.conf".text = ''
-        include ${cache}/sway-bar.conf
+        exec ${pkgs.waybar}/bin/waybar -c /etc/waybar/config.jsonc -s ${cache}/waybar.css
       '';
     };
 }

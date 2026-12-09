@@ -46,7 +46,7 @@
           size = 24;
         };
 
-        opacity.terminal = 1.0;
+        opacity.terminal = 0.85;
       };
     };
 }
