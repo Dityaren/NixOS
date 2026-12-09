@@ -11,7 +11,7 @@
       font = config.stylix.fonts;
       cache = "/home/${vars.username}/.cache/theme";
       lock = "${pkgs.swaylock}/bin/swaylock -f -C ${cache}/swaylock";
-      swaymsg = "${pkgs.sway}/bin/swaymsg";
+      swaymsg = "${pkgs.swayfx}/bin/swaymsg";
     in
     {
       environment.systemPackages = [
@@ -19,10 +19,8 @@
         pkgs.swayidle
       ];
 
-      # PAM service to verify password.
       security.pam.services.swaylock = { };
 
-      # swaylock has no include, so the whole config is the runtime template.
       theme.templates.swaylock = {
         out = "swaylock";
         text = c: ''
@@ -51,7 +49,6 @@
       environment.etc."sway/config.d/40-lock-idle.conf".text = ''
         bindsym $mod+Alt+l exec loginctl lock-session
 
-        # Do not lock or blank while something is fullscreen (video, presentations).
         for_window [shell=".*"] inhibit_idle fullscreen
 
         exec swayidle -w \

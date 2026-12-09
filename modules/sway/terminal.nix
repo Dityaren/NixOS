@@ -14,8 +14,6 @@
     {
       environment.systemPackages = [ pkgs.foot ];
 
-      # The whole foot config is the runtime template (no include), and the colors are given
-      # for both color themes so foot looks the same whichever one it picks.
       theme.templates.foot = {
         out = "foot.ini";
         text =
@@ -55,7 +53,6 @@
           '';
       };
 
-      # No foot server: a server loads its colors once, a plain `foot` reads them on every start.
       environment.etc."sway/config.d/10-terminal.conf".text = ''
         set $term ${pkgs.foot}/bin/foot --config=${cache}/foot.ini
         bindsym $mod+t exec $term
