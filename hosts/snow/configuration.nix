@@ -26,6 +26,7 @@
         self.nixosModules.nvidia
         self.nixosModules.power-management
         self.nixosModules.screenshot
+        self.nixosModules.spicetify
         self.nixosModules.stylix
         self.nixosModules.sway
         self.nixosModules.tmux
