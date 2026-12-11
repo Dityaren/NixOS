@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evaluate:
-    name: Evaluate snow
+    name: Evaluate andromeda
     runs-on: ubuntu-24.04
 
     steps:
@@ -32,4 +32,4 @@ jobs:
           nix eval \
             --show-trace \
             --raw \
-            '.#nixosConfigurations.snow.config.system.build.toplevel.drvPath'
+            '.#nixosConfigurations.andromeda.config.system.build.toplevel.drvPath'
