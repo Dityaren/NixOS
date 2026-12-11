@@ -1,6 +1,6 @@
 <div align="center">
 
-# ❄️ NixOS - snow
+# 🌌 NixOS - andromeda
 
 **Modular, declarative NixOS — one flake, multi host.**
 
@@ -37,7 +37,7 @@ Add a file, get a feature. Delete it, it's gone.
 .
 ├── flake.nix        # inputs + import-tree entrypoint
 ├── hosts/
-│   └── snow/        # per-machine config & vars
+│   └── andromeda/   # per-machine config & vars
 └── modules/         # one file per feature, auto-imported
 ```
 
@@ -48,7 +48,7 @@ git clone https://github.com/Dityaren/NixOS.git
 cd NixOS
 ```
 
-**1.** Copy `hosts/snow` to `hosts/<your-hostname>`.
+**1.** Copy `hosts/andromeda` to `hosts/<your-hostname>`.
 
 **2.** Edit the machine variables:
 
@@ -84,6 +84,6 @@ sudo nixos-rebuild switch --flake .#<your-hostname>
 
 <div align="center">
 
-<sub>[MIT licensed](https://raw.githubusercontent.com/Dityaren/NixOS/refs/heads/main/LICENSE) · made with ❄️</sub>
+<sub>[MIT licensed](https://raw.githubusercontent.com/Dityaren/NixOS/refs/heads/main/LICENSE)</sub>
 
 </div>
