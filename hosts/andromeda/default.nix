@@ -1,5 +1,5 @@
 { self, inputs, ... }: {
-  flake.nixosConfigurations.snow = inputs.nixpkgs.lib.nixosSystem {
+  flake.nixosConfigurations.andromeda = inputs.nixpkgs.lib.nixosSystem {
     specialArgs = {
       vars = self.vars;
     };
