@@ -16,7 +16,7 @@
         self.nixosModules.audio
         self.nixosModules.ffmpeg
         self.nixosModules.fish
-        self.nixosModules.gaming
+        # self.nixosModules.gaming
         self.nixosModules.hardware
         self.nixosModules.home-manager
         self.nixosModules.ideapad-conservative-mode
@@ -35,7 +35,6 @@
         self.nixosModules.zen-browser
 
         # self.nixosModules.dmm
-        # self.nixosModules.spicetify
       ];
 
       # services.tailscale.enable = true;
@@ -173,7 +172,7 @@
           ++ (with pkgs.unstable; [
             # Development
             devenv
-            helix
+            # helix
             nodejs_24
             corepack_24
 
@@ -214,7 +213,7 @@
       swapDevices = [
         {
           device = "/swapfile";
-          size = 2 * 1024;
+          size = 1 * 1024;
         }
       ];
       zramSwap.enable = true;

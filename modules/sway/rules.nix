@@ -11,9 +11,7 @@
     in
     {
       environment.etc."sway/config.d/70-rules.conf".text =
-        both "(?i)^net\\.lutris\\.lutris$" (float "1100" "700")
-        + both "(?i)^lutris$" (float "1100" "700")
-        + both "(?i)^moe\\.launcher\\..*" (float "900" "600")
+        both "(?i)^moe\\.launcher\\..*" (float "900" "600")
         + both "(?i)^pavucontrol$" (float "800" "500")
         + both "(?i)^(blueman-manager|\\.blueman-manager-wrapped)$" (float "600" "450")
         + both "(?i)^nm-connection-editor$" (float "700" "500")
