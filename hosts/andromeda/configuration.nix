@@ -12,7 +12,7 @@
     }:
     {
       imports = [
-        # self.nixosModules.anime-game-launcher
+        self.nixosModules.anime-game-launcher
         self.nixosModules.audio
         self.nixosModules.ffmpeg
         self.nixosModules.fish
@@ -26,7 +26,7 @@
         self.nixosModules.nvidia
         self.nixosModules.power-management
         self.nixosModules.screenshot
-        # self.nixosModules.spicetify
+        self.nixosModules.spicetify
         self.nixosModules.stylix
         self.nixosModules.sway
         self.nixosModules.tmux
