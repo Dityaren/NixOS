@@ -16,7 +16,7 @@
         self.nixosModules.audio
         self.nixosModules.ffmpeg
         self.nixosModules.fish
-        # self.nixosModules.gaming
+        self.nixosModules.gaming
         self.nixosModules.hardware
         self.nixosModules.home-manager
         self.nixosModules.ideapad-conservative-mode
