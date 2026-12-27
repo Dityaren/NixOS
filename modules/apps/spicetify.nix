@@ -17,7 +17,7 @@
         enable = true;
 
         theme = spicePkgs.themes.text;
-        colorScheme = "RosePineMoon";
+        colorScheme = "RosePine";
 
         enabledExtensions = with spicePkgs.extensions; [
           adblockify
