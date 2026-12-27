@@ -1,8 +1,10 @@
-{ ... }:
+{ self, ... }:
 {
-  flake.nixosModules.xdg =
+  flake.nixosModules.files =
     { pkgs, ... }:
     {
+      key = "dotfiles#files";
+      imports = with self.nixosModules; [ sway-terminal ];
       xdg = {
         mime = {
           enable = true;
@@ -15,26 +17,6 @@
             "image/jpeg" = "org.gnome.Loupe.desktop";
             "image/webp" = "org.gnome.Loupe.desktop";
             "application/pdf" = "org.gnome.Evince.desktop";
-          };
-        };
-
-        portal = {
-          enable = true;
-          xdgOpenUsePortal = true;
-
-          wlr = {
-            enable = true;
-            settings.screencast = {
-              chooser_type = "simple";
-              chooser_cmd = "${pkgs.slurp}/bin/slurp -f %o -ro";
-            };
-          };
-          extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-
-          config.common = {
-            default = [ "gtk" ];
-            "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
-            "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
           };
         };
       };

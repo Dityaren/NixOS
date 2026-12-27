@@ -1,20 +1,23 @@
-{ ... }:
+{ self, ... }:
 
 {
   flake.nixosModules.tmux =
     {
+      config,
       vars,
       pkgs,
       ...
     }:
     let
-      cache = "/home/${vars.username}/.cache/theme";
+      cache = config.theme.dir;
 
       gitBranch = pkgs.writeShellScript "tmux-git-branch" ''
         ${pkgs.git}/bin/git -C "$1" branch --show-current 2>/dev/null
       '';
     in
     {
+      key = "dotfiles#tmux";
+      imports = [ self.nixosModules.theme self.nixosModules.home-manager ];
       theme.templates.tmux = {
         out = "tmux.conf";
         text = c: ''

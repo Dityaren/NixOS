@@ -1,5 +1,6 @@
 { self, inputs, ... }: {
   flake.nixosModules.unstable-packages = { pkgs, ... }: {
+      key = "dotfiles#unstable-packages";
     nixpkgs.overlays = [
       (final: prev: {
         unstable = import inputs.nixpkgs-unstable {

@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-rules =
     { ... }:
@@ -10,6 +10,8 @@
       '';
     in
     {
+      key = "dotfiles#sway-rules";
+      imports = [ self.nixosModules.sway-core ];
       environment.etc."sway/config.d/70-rules.conf".text =
         both "(?i)^moe\\.launcher\\..*" (float "900" "600")
         + both "(?i)^pavucontrol$" (float "800" "500")

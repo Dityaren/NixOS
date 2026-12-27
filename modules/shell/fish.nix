@@ -1,17 +1,20 @@
-{ ... }:
+{ self, ... }:
 
 {
   flake.nixosModules.fish =
     {
+      config,
       lib,
       vars,
       pkgs,
       ...
     }:
     let
-      cache = "/home/${vars.username}/.cache/theme";
+      cache = config.theme.dir;
     in
     {
+      key = "dotfiles#fish";
+      imports = [ self.nixosModules.theme self.nixosModules.home-manager self.nixosModules.nvim ];
       # fzf reads its colors from here on every run, so open shells follow the wallpaper too.
       theme.templates.fzf = {
         out = "fzf";

@@ -1,7 +1,8 @@
 { ... }:
 
 {
-  flake.nixosModules.audio = { pkgs, ... }: {
+  flake.nixosModules.audio = { ... }: {
+      key = "dotfiles#audio";
     security.rtkit.enable = true;
 
     services.pulseaudio.enable = false;
@@ -17,20 +18,5 @@
       jack.enable = true;
       wireplumber.enable = true;
     };
-
-    hardware.bluetooth = {
-      enable = true;
-      powerOnBoot = true;
-    };
-
-    environment.systemPackages = with pkgs; [
-      alsa-utils
-      pavucontrol
-      pwvucontrol
-      pulseaudio
-      pipewire
-      wireplumber
-      playerctl
-    ];
   };
 }

@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 
 {
   flake.nixosModules.ffmpeg =
@@ -13,6 +13,8 @@
       fn = description: body: { inherit description body; };
     in
     {
+      key = "dotfiles#ffmpeg";
+      imports = [ self.nixosModules.fish ];
       environment.systemPackages = [ pkgs.ffmpeg ];
 
       home-manager.users.${vars.username}.programs.fish.functions = {

@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.nixosModules.lutris =
     {
@@ -19,6 +20,8 @@
       dwproton = pkgs.unstable.dwproton-bin.steamcompattool;
     in
     {
+      key = "dotfiles#lutris";
+      imports = [ self.nixosModules.unstable-packages self.nixosModules.home-manager ];
       environment.systemPackages = [ lutris ];
 
       home-manager.users.${vars.username}.home.file.".local/share/Steam/compatibilitytools.d/dwproton".source =

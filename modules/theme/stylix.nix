@@ -4,6 +4,7 @@
   flake.nixosModules.stylix =
     { pkgs, ... }:
     {
+      key = "dotfiles#stylix";
       imports = [ inputs.stylix.nixosModules.stylix ];
 
       stylix = {

@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-window-mode =
     { pkgs, ... }:
@@ -23,6 +23,8 @@
       '';
     in
     {
+      key = "dotfiles#sway-window-mode";
+      imports = [ self.nixosModules.sway-core ];
       environment.systemPackages = [ windowMode ];
 
       environment.etc."sway/config.d/65-window-mode.conf".text = ''

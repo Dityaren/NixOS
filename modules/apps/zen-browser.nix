@@ -4,6 +4,8 @@
   flake.nixosModules.zen-browser =
     { vars, pkgs, ... }:
     {
+      key = "dotfiles#zen-browser";
+      imports = [ self.nixosModules.stylix self.nixosModules.home-manager ];
       home-manager.users.${vars.username} = {
         imports = [
           inputs.zen-browser.homeModules.twilight

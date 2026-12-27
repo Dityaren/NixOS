@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-lock-idle =
     {
@@ -9,11 +9,13 @@
     }:
     let
       font = config.stylix.fonts;
-      cache = "/home/${vars.username}/.cache/theme";
+      cache = config.theme.dir;
       lock = "${pkgs.swaylock}/bin/swaylock -f -C ${cache}/swaylock";
       swaymsg = "${pkgs.swayfx}/bin/swaymsg";
     in
     {
+      key = "dotfiles#sway-lock-idle";
+      imports = [ self.nixosModules.sway-core ];
       environment.systemPackages = [
         pkgs.swaylock
         pkgs.swayidle

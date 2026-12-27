@@ -1,8 +1,10 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-effects =
     { ... }:
     {
+      key = "dotfiles#sway-effects";
+      imports = [ self.nixosModules.sway-core ];
       environment.etc."sway/config.d/60-effects.conf".text = ''
         blur enable
         blur_passes 2

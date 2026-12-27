@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 
 {
   flake.nixosModules.llama =
@@ -7,6 +7,8 @@
       llamaCpp = pkgs.llama-cpp.override { cudaSupport = true; };
     in
     {
+      key = "dotfiles#llama";
+      imports = [ self.nixosModules.home-manager ];
       environment.systemPackages = [ llamaCpp ];
 
       home-manager.users.${vars.username} = {

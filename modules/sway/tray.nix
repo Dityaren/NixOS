@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-tray =
     {
@@ -12,6 +12,8 @@
       bt = config.services.blueman.enable;
     in
     {
+      key = "dotfiles#sway-tray";
+      imports = [ self.nixosModules.sway-core ];
       environment.systemPackages = [
         pkgs.adwaita-icon-theme
       ]
