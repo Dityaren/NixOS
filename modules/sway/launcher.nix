@@ -26,11 +26,11 @@
         }
 
         window {
-          location: center;
+          location: northwest;
+          anchor: northwest;
           width: 360px;
           background-color: @bg;
-          border: 1px;
-          border-color: @accent;
+          border: 0;
           border-radius: 0;
         }
 

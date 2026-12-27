@@ -131,7 +131,7 @@
         choice=$(printf '%s\n' "$files" | while IFS= read -r f; do
           printf '%s\0icon\x1f%s\n' "''${f#"$dir"/}" "$(thumb_of "$f")"
         done | launcher -dmenu -i -show-icons -p "> " -theme-str '
-          window { width: 1000px; }
+          window { width: 1000px; location: center; anchor: center; }
           listview { columns: 3; lines: 3; fixed-columns: true; fixed-height: true; spacing: 8px; }
           element { orientation: vertical; padding: 8px; spacing: 4px; }
           element-icon { size: 260px; horizontal-align: 0.5; }
