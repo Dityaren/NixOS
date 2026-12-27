@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-notifications =
     {
@@ -9,13 +9,19 @@
     }:
     let
       font = config.stylix.fonts;
-      cache = "/home/${vars.username}/.cache/theme";
+      cache = config.theme.dir;
     in
     {
+      key = "dotfiles#sway-notifications";
+      imports = [ self.nixosModules.sway-core ];
       environment.systemPackages = [
         pkgs.mako
         pkgs.libnotify
       ];
+
+      theme.reload = ''
+        ${pkgs.mako}/bin/makoctl reload >/dev/null 2>&1 || true
+      '';
 
       theme.templates.mako = {
         out = "mako";
@@ -23,29 +29,27 @@
           background-color=#${c.base00}d9
           text-color=#${c.base05}
           border-color=#${c.base0D}
-          progress-color=over #${c.base0D}66
 
           [urgency=high]
           border-color=#${c.base08}
-          progress-color=over #${c.base08}66
         '';
       };
 
       environment.etc."mako/config".text = ''
         include=${cache}/mako
-        font=${font.monospace.name} ${toString font.sizes.popups}
+        font=${font.monospace.name} ${toString (font.sizes.popups - 1)}
         anchor=top-right
-        margin=12
-        padding=12
-        border-size=2
+        margin=6
+        padding=6,8
+        border-size=1
         border-radius=0
-        width=380
-        max-icon-size=40
-        icons=1
+        width=260
+        height=80
+        icons=0
         markup=1
-        format=<b>%s</b>\n%b
-        default-timeout=5000
-        max-visible=5
+        format=%s\n%b
+        default-timeout=4000
+        max-visible=3
         sort=-time
         group-by=app-name
 
@@ -54,13 +58,6 @@
 
         [urgency=high]
         default-timeout=0
-
-        [app-name=osd]
-        anchor=bottom-center
-        margin=0,0,48,0
-        width=300
-        default-timeout=1500
-        format=<b>%s</b>   %b
 
         [mode=do-not-disturb]
         invisible=1

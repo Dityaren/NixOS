@@ -1,4 +1,4 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-launcher =
     {
@@ -9,7 +9,7 @@
     }:
     let
       font = config.stylix.fonts;
-      cache = "/home/${vars.username}/.cache/theme";
+      cache = config.theme.dir;
 
       theme = c: ''
         * {
@@ -22,28 +22,28 @@
 
           background-color: transparent;
           text-color: @fg;
-          font: "${font.monospace.name} ${toString font.sizes.terminal}";
+          font: "${font.monospace.name} ${toString font.sizes.applications}";
         }
 
         window {
-          location: center;
-          width: 50%;
+          location: northwest;
+          anchor: northwest;
+          width: 360px;
           background-color: @bg;
-          border: 2px;
-          border-color: @accent;
+          border: 0;
           border-radius: 0;
         }
 
         mainbox {
-          padding: 8px;
-          spacing: 8px;
+          padding: 6px;
+          spacing: 4px;
           children: [ inputbar, listview ];
         }
 
         inputbar {
           children: [ prompt, entry ];
           spacing: 0;
-          padding: 0 0 8px 0;
+          padding: 0 0 4px 0;
           border: 0 0 1px 0;
           border-color: @dim;
         }
@@ -57,7 +57,7 @@
         }
 
         listview {
-          lines: 10;
+          lines: 6;
           columns: 1;
           fixed-height: false;
           scrollbar: false;
@@ -65,7 +65,7 @@
         }
 
         element {
-          padding: 2px 4px;
+          padding: 1px 4px;
           border-radius: 0;
         }
 
@@ -98,6 +98,8 @@
       '';
     in
     {
+      key = "dotfiles#sway-launcher";
+      imports = [ self.nixosModules.sway-core self.nixosModules.sway-terminal ];
       environment.systemPackages = [
         pkgs.rofi
         launcher

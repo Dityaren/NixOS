@@ -1,75 +1,14 @@
 { self, ... }:
 {
-  flake.nixosModules.sway =
-    { pkgs, ... }:
+  # Compositor, keybinds and window colours. Everything else is its own module.
+  flake.nixosModules.sway-core =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      focusMode = pkgs.writeShellScriptBin "focus-mode" ''
-        makoctl=${pkgs.mako}/bin/makoctl
-        if $makoctl mode | grep -qx do-not-disturb; then
-          $makoctl mode -r do-not-disturb
-          ${pkgs.procps}/bin/pkill -USR1 -x '\.?waybar(-wrapped)?'
-          ${pkgs.libnotify}/bin/notify-send "Focus mode" "Off"
-        else
-          ${pkgs.libnotify}/bin/notify-send "Focus mode" "On - notifications paused"
-          sleep 2
-          $makoctl mode -a do-not-disturb
-          ${pkgs.procps}/bin/pkill -USR1 -x '\.?waybar(-wrapped)?'
-        fi
-      '';
-
-      pomodoro = pkgs.writeShellScriptBin "pomodoro" ''
-        work=''${1:-25}
-        rest=''${2:-5}
-        while true; do
-          ${pkgs.libnotify}/bin/notify-send "Focus" "$work minutes. Go."
-          sleep $((work * 60))
-          ${pkgs.libnotify}/bin/notify-send -u critical "Break" "$rest minutes. Stand up, drink water."
-          sleep $((rest * 60))
-        done
-      '';
-
-      clipPick = pkgs.writeShellScriptBin "clip-pick" ''
-        ${pkgs.cliphist}/bin/cliphist list \
-          | launcher -dmenu -i -p "> " \
-          | ${pkgs.cliphist}/bin/cliphist decode \
-          | ${pkgs.wl-clipboard}/bin/wl-copy
-      '';
-
-      osd = pkgs.writeShellScriptBin "osd" ''
-        wpctl=${pkgs.wireplumber}/bin/wpctl
-        brightnessctl=${pkgs.brightnessctl}/bin/brightnessctl
-
-        show() {
-          ${pkgs.libnotify}/bin/notify-send -a osd -u low -t 1500 \
-            -h string:x-canonical-private-synchronous:osd \
-            -h int:value:"$2" "$1" "$3"
-        }
-
-        case "$1" in
-          volume)
-            case "$2" in
-              up) $wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 3%+ ;;
-              down) $wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%- ;;
-              mute) $wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
-            esac
-            out=$($wpctl get-volume @DEFAULT_AUDIO_SINK@)
-            vol=$(echo "$out" | ${pkgs.gawk}/bin/awk '{printf "%d", $2 * 100}')
-            case "$out" in
-              *MUTED*) show "  Volume" 0 "muted" ;;
-              *) show "  Volume" "$vol" "$vol%" ;;
-            esac
-            ;;
-          brightness)
-            case "$2" in
-              up) $brightnessctl -q set +5% ;;
-              down) $brightnessctl -q set 5%- ;;
-            esac
-            pct=$($brightnessctl -m | ${pkgs.coreutils}/bin/cut -d, -f4 | ${pkgs.coreutils}/bin/tr -d %)
-            show "  Brightness" "$pct" "$pct%"
-            ;;
-        esac
-      '';
-
       swayConfig = pkgs.writeText "sway-config" ''
         set $mod Mod4
 
@@ -88,26 +27,16 @@
         font pango:monospace 10
         floating_modifier $mod
 
-        default_border pixel 2
-        default_floating_border pixel 2
+        default_border pixel 1
+        default_floating_border pixel 1
         hide_edge_borders smart
         focus_follows_mouse no
         workspace_auto_back_and_forth false
-
-        assign [app_id="(?i)discord"] $ws5
-        assign [class="(?i)discord"] $ws5
 
         bindsym $mod+Shift+space floating toggle
         bindsym $mod+q kill
         bindsym $mod+Shift+r reload
         bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
-
-        bindsym $mod+c exec clip-pick
-        exec wl-paste --watch cliphist store
-
-        bindsym $mod+F12 exec focus-mode
-        bindsym $mod+p exec $term -a pomodoro pomodoro
-        for_window [app_id="pomodoro"] floating enable, resize set 420 180, move position center
 
         bindsym $mod+h focus left
         bindsym $mod+j focus down
@@ -163,28 +92,11 @@
         }
         bindsym $mod+r mode "resize"
 
-        bindsym --locked XF86AudioRaiseVolume exec osd volume up
-        bindsym --locked XF86AudioLowerVolume exec osd volume down
-        bindsym --locked XF86AudioMute exec osd volume mute
-        bindsym --locked XF86MonBrightnessUp exec osd brightness up
-        bindsym --locked XF86MonBrightnessDown exec osd brightness down
       '';
     in
     {
-      imports = with self.nixosModules; [
-        sway-theme
-        sway-wallpaper
-        sway-terminal
-        sway-notifications
-        sway-bar
-        sway-tray
-        sway-screenshot
-        sway-launcher
-        sway-effects
-        sway-rules
-        sway-window-mode
-        sway-lock-idle
-      ];
+      key = "dotfiles#sway-core";
+      imports = [ self.nixosModules.theme ];
 
       programs.sway = {
         enable = true;
@@ -194,18 +106,36 @@
           "--config"
           "${swayConfig}"
         ];
-        extraPackages = with pkgs; [
-          wl-clipboard
-          cliphist
-          brightnessctl
-          wireplumber
-          focusMode
-          pomodoro
-          clipPick
-          osd
-        ];
+        extraPackages = [ pkgs.wl-clipboard ];
+        extraSessionCommands = config.theme.init;
       };
 
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+      theme.reload = lib.mkBefore ''
+        ${pkgs.swayfx}/bin/swaymsg reload >/dev/null || true
+      '';
+
+      theme.templates.sway-bg = {
+        out = "sway-bg.conf";
+        text = c: ''
+          output * bg #${c.base00} solid_color
+        '';
+      };
+
+        theme.templates.sway-client = {
+          out = "sway-client.conf";
+          text = c: ''
+            client.focused          #${c.base0D} #${c.base02} #${c.base05} #${c.base0D} #${c.base0D}
+            client.focused_inactive #${c.base03} #${c.base01} #${c.base04} #${c.base03} #${c.base03}
+            client.unfocused        #${c.base00} #${c.base00} #${c.base04} #${c.base00} #${c.base00}
+            client.urgent           #${c.base08} #${c.base08} #${c.base05} #${c.base08} #${c.base08}
+          '';
+        };
+
+        environment.etc."sway/config.d/04-colors.conf".text = ''
+          include ${config.theme.dir}/sway-bg.conf
+          include ${config.theme.dir}/sway-client.conf
+        '';
     };
 }

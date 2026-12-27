@@ -1,13 +1,13 @@
-{ ... }:
+{ self, ... }:
 {
   flake.nixosModules.sway-screenshot =
     {
+      config,
       pkgs,
-      vars,
       ...
     }:
     let
-      cache = "/home/${vars.username}/.cache/theme";
+      cache = config.theme.dir;
       swaymsg = "${pkgs.swayfx}/bin/swaymsg";
       jq = "${pkgs.jq}/bin/jq";
 
@@ -55,7 +55,14 @@
       '';
     in
     {
-      environment.systemPackages = [ screenshot ];
+      key = "dotfiles#sway-screenshot";
+      imports = [ self.nixosModules.sway-core ];
+      environment.systemPackages = [
+        screenshot
+        pkgs.grim
+        pkgs.slurp
+        pkgs.satty
+      ];
 
       theme.templates.slurp = {
         out = "slurp-args";
