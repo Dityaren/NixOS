@@ -89,7 +89,7 @@
             animation: none;
           }
 
-          window#waybar { background: alpha(@bg, 0.6); color: @fg; }
+          window#waybar { background: alpha(shade(@accent, 0.25), 0.75); color: @fg; }
 
           #workspaces button { padding: 0 7px; color: @dim; background: transparent; }
           #workspaces button.focused { color: @fg; box-shadow: inset 0 -2px @accent; }
