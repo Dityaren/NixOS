@@ -8,13 +8,8 @@
       environment.systemPackages =
         (with pkgs; [
           gh
-          pkg-config
-          stdenv.cc.cc
-          openssl
           jq
-          nnn
           sqlit-tui
-          tmux
         ])
         ++ (with pkgs.unstable; [
           devenv

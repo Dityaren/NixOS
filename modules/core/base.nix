@@ -40,6 +40,10 @@
         wget
       ];
 
+      documentation.nixos.enable = false;
+      documentation.doc.enable = false;
+      environment.defaultPackages = [ ];
+      boot.loader.systemd-boot.configurationLimit = 5;
       zramSwap.enable = true;
       system.stateVersion = vars.stateVersion;
     };

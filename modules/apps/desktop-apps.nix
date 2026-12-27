@@ -7,13 +7,9 @@
       imports = with self.nixosModules; [ unstable-packages ];
       environment.systemPackages =
         (with pkgs; [
-          brightnessctl
-          sioyek
           vlc
           alsa-utils
           pavucontrol
-          pwvucontrol
-          pulseaudio
           playerctl
         ])
         ++ (with pkgs.unstable; [

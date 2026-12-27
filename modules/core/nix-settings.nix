@@ -11,7 +11,14 @@
       key = "dotfiles#nixSettings";
       nixpkgs.config.allowUnfree = true;
 
+      nix.gc = {
+        automatic = true;
+        dates = "weekly";
+        options = "--delete-older-than 7d";
+      };
+
       nix.settings = {
+        auto-optimise-store = true;
         substituters = [
           # status: https://mirrors.tuna.tsinghua.edu.cn/
           # "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store"

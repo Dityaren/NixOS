@@ -6,6 +6,8 @@
       key = "dotfiles#virtualisation";
       virtualisation = {
         libvirtd.enable = true;
+        # x86 guests only; full qemu ships every architecture
+        libvirtd.qemu.package = pkgs.qemu_kvm;
         docker = {
           enable = true;
           rootless = {
@@ -13,7 +15,6 @@
             setSocketVariable = true;
           };
         };
-        podman.enable = true;
       };
 
       users.users.${vars.username}.extraGroups = [
@@ -22,7 +23,6 @@
       ];
 
       environment.systemPackages = with pkgs; [
-        qemu
         virt-manager
         docker-compose
       ];
