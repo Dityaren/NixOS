@@ -26,8 +26,8 @@
         }
 
         window {
-          location: northwest;
-          anchor: northwest;
+          location: north;
+          anchor: north;
           width: 360px;
           background-color: @bg;
           border: 0;
@@ -99,7 +99,10 @@
     in
     {
       key = "dotfiles#sway-launcher";
-      imports = [ self.nixosModules.sway-core self.nixosModules.sway-terminal ];
+      imports = [
+        self.nixosModules.sway-core
+        self.nixosModules.sway-terminal
+      ];
       environment.systemPackages = [
         pkgs.rofi
         launcher
