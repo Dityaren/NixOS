@@ -240,124 +240,44 @@
           settings = {
             add_newline = true;
 
-            format = builtins.concatStringsSep "" [
-              "$os"
-              "$username"
-              "$hostname"
-              "$directory"
-              "$git_branch"
-              "$git_status"
-              "$nix_shell"
-              "$nodejs"
-              "$rust"
-              "$python"
-              "$docker_context"
-              "$cmd_duration"
-              "$line_break"
-              "$character"
-            ];
-
-            os = {
-              disabled = false;
-              style = "bold blue";
-              format = "[$symbol]($style)";
-
-              symbols = {
-                NixOS = " ";
-              };
-            };
-
-            username = {
-              show_always = false;
-              style_user = "bold bright-blue";
-              style_root = "bold red";
-              format = "[$user]($style) ";
-            };
+            # one line: path, git, arrow. Extras sit on the right.
+            format = "$hostname$directory$git_branch$git_status$character";
+            right_format = "$cmd_duration$nix_shell";
 
             hostname = {
               ssh_only = true;
-              style = "bold purple";
-              format = "on [$hostname]($style) ";
+              format = "[$hostname](bright-black) ";
             };
 
             directory = {
               style = "bold blue";
-              truncation_length = 3;
+              truncation_length = 2;
               truncate_to_repo = true;
               format = "[$path]($style) ";
-              read_only = " 󰌾";
             };
 
-            git_branch = {
-              symbol = "󰘬 ";
-              style = "bold purple";
-              format = "on [$symbol$branch]($style) ";
-            };
+            git_branch.format = "[$branch](bright-black) ";
 
             git_status = {
-              style = "bold red";
-              format = "([$all_status$ahead_behind]($style) )";
-
-              conflicted = "=";
-              ahead = "⇡$count";
-              behind = "⇣$count";
-              diverged = "⇕⇡$ahead_count⇣$behind_count";
-
-              untracked = "?$count";
-              stashed = "\\$$count";
-              modified = "!$count";
-              staged = "+$count";
-              renamed = "»$count";
-              deleted = "✘$count";
-            };
-
-            nix_shell = {
-              symbol = " ";
-              style = "bold cyan";
-              format = "via [$symbol$name]($style) ";
-
-              impure_msg = "impure";
-              pure_msg = "pure";
-              unknown_msg = "shell";
-            };
-
-            nodejs = {
-              symbol = " ";
-              style = "bold green";
-              format = "via [$symbol$version]($style) ";
-            };
-
-            rust = {
-              symbol = " ";
-              style = "bold red";
-              format = "via [$symbol$version]($style) ";
-            };
-
-            python = {
-              symbol = " ";
-              style = "bold yellow";
-              format = "via [$symbol$version]($style) ";
-            };
-
-            docker_context = {
-              symbol = " ";
-              style = "bold blue";
-              format = "via [$symbol$context]($style) ";
+              format = "([$all_status$ahead_behind](yellow) )";
+              modified = "~";
+              untracked = "?";
+              staged = "+";
+              deleted = "-";
+              stashed = "";
             };
 
             cmd_duration = {
               min_time = 2000;
-              style = "bold yellow";
-              format = "took [$duration]($style) ";
+              format = "[$duration](bright-black) ";
             };
 
+            nix_shell.format = "[nix](cyan)";
+
             character = {
-              success_symbol = "[❯](bold green)";
-              error_symbol = "[❯](bold red)";
-              vimcmd_symbol = "[❮](bold purple)";
-              vimcmd_replace_one_symbol = "[❮](bold red)";
-              vimcmd_replace_symbol = "[❮](bold red)";
-              vimcmd_visual_symbol = "[❮](bold yellow)";
+              success_symbol = "[›](bold blue)";
+              error_symbol = "[›](bold red)";
+              vimcmd_symbol = "[‹](bold purple)";
             };
           };
         };

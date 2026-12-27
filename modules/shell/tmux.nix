@@ -23,10 +23,10 @@
         text = c: ''
           # bg=default lets the terminal's own background (and its opacity) show through.
           set -g status-style "bg=default,fg=#${c.base03}"
-          set -g status-left "#[fg=#${c.base04}]#S #[fg=#${c.base0D}]#{?client_prefix,• ,}"
-          setw -g window-status-format "#[fg=#${c.base03}] #I:#W "
-          setw -g window-status-current-format "#[fg=#${c.base05},bold] #I:#W#{?window_zoomed_flag,+,} "
-          set -g status-right "#[fg=#${c.base03}]#(${gitBranch} '#{pane_current_path}')  #[fg=#${c.base04}]%H:%M"
+          set -g status-left "#[fg=#${c.base04}] #S #{?client_prefix,#[fg=#${c.base0D}]●,}"
+          setw -g window-status-format "#[fg=#${c.base03}] #I "
+          setw -g window-status-current-format "#[fg=#${c.base0D},bold] #I #[fg=#${c.base05}]#W#{?window_zoomed_flag, +,} "
+          set -g status-right "#[fg=#${c.base03}]#(${gitBranch} '#{pane_current_path}') "
           set -g pane-border-style "fg=#${c.base02}"
           set -g pane-active-border-style "fg=#${c.base0D}"
           set -g message-style "bg=default,fg=#${c.base05}"
@@ -96,7 +96,7 @@
             set -g status on
             set -g status-position bottom
             set -g status-interval 10
-            set -g status-justify left
+            set -g status-justify centre
             set -g status-left-length 40
             set -g status-right-length 60
             setw -g window-status-separator ""
