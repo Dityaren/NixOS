@@ -11,14 +11,13 @@
         inputs.spicetify-nix.nixosModules.default
       ];
 
+      stylix.targets.spicetify.enable = false;
+
       programs.spicetify = {
         enable = true;
 
-        # `theme` and `colorScheme` are deliberately not set here: Stylix's spicetify
-        # target (stylix.targets.spicetify, on by default with stylix.autoEnable)
-        # generates a theme from the base16 scheme and sets both options itself.
-        # Setting them here as well would clash with it.
-        # To override Stylix, use lib.mkForce on the option you want to replace.
+        theme = spicePkgs.themes.text;
+        colorScheme = "RosePineMoon";
 
         enabledExtensions = with spicePkgs.extensions; [
           adblockify
