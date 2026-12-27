@@ -27,8 +27,8 @@
         font pango:monospace 10
         floating_modifier $mod
 
-        default_border pixel 2
-        default_floating_border pixel 2
+        default_border pixel 1
+        default_floating_border pixel 1
         hide_edge_borders smart
         focus_follows_mouse no
         workspace_auto_back_and_forth false

@@ -15,8 +15,8 @@
           toggled=1
         fi
 
-        if [ "$(cat "$state")" = window ]; then b="normal 2"; label="Window mode"; text="title bars on"
-        else b="pixel 2"; label="Clean mode"; text="title bars off"; fi
+        if [ "$(cat "$state")" = window ]; then b="normal 1"; label="Window mode"; text="title bars on"
+        else b="pixel 1"; label="Clean mode"; text="title bars off"; fi
 
         ${swaymsg} "default_border $b; default_floating_border $b; [tiling] border $b; [floating] border $b" >/dev/null
         [ -z "$toggled" ] || ${pkgs.libnotify}/bin/notify-send -a osd -u low -t 1500 "$label" "$text"
