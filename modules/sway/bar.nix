@@ -93,21 +93,18 @@
             animation: none;
           }
 
-          window#waybar { background: alpha(shade(@accent, 0.25), 0.75); color: @fg; }
+          window#waybar { background: transparent; color: @fg; }
 
-          .modules-right { border-left: 1px solid alpha(@fg, 0.2); }
+          /* two separate blocks: workspaces, then status */
+          .modules-left, .modules-right { background: alpha(shade(@accent, 0.25), 0.75); }
+          .modules-right { margin-left: 8px; }
 
           #workspaces button { padding: 0 5px; color: @dim; background: transparent; }
-          #workspaces button + button { border-left: 1px solid alpha(@fg, 0.2); }
           #workspaces button.focused { color: @fg; box-shadow: inset 0 -2px @accent; }
           #workspaces button.urgent { color: @urgent; }
 
           #mode, #tray, #wireplumber, #battery, #clock { padding: 0 6px; }
 
-          /* thin | separators; the tray one vanishes with an empty tray */
-          #tray { border-right: 1px solid alpha(@fg, 0.2); }
-          #battery, #clock { border-left: 1px solid alpha(@fg, 0.2); }
-          #tray, #battery, #clock { margin: 1px 0; }
           #mode { color: @warn; }
           #wireplumber.muted { color: @dim; }
           #battery.warning { color: @warn; }
