@@ -26,12 +26,12 @@
         }
 
         window {
-          location: north;
-          anchor: north;
-          width: 360px;
+          location: south;
+          anchor: south;
+          width: 470px;
           background-color: @bg;
           border: 0;
-          border-radius: 0;
+          border-radius: 14px;
         }
 
         mainbox {
@@ -43,8 +43,8 @@
         inputbar {
           children: [ prompt, entry ];
           spacing: 0;
-          padding: 0 0 4px 0;
-          border: 0 0 1px 0;
+          padding: 0 0 2px 0;
+          border: 0 0 0 0;
           border-color: @dim;
         }
 
@@ -53,7 +53,7 @@
         }
 
         entry {
-          placeholder: "";
+          placeholder: "SEARCH_APPLICATION";
         }
 
         listview {
@@ -116,12 +116,12 @@
       environment.etc."rofi/config.rasi".text = ''
         configuration {
           modi: "drun,run,window";
-          show-icons: false;
+          show-icons: true;
           drun-display-format: "{name}";
           display-drun: "> ";
           display-run: "> ";
           display-window: "> ";
-          terminal: "${pkgs.foot}/bin/foot --config=${cache}/foot.ini";
+          terminal: "${pkgs.kitty}/bin/kitty --config ${cache}/kitty.conf";
         }
       '';
 
