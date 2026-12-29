@@ -71,7 +71,7 @@
           format = "󰥔 {:%H:%M}";
           format-alt = "󰃭 {:%a, %d %b %Y}";
           tooltip-format = "<tt><small>{:%A, %d %B %Y}\n{:%H:%M:%S}</small></tt>";
-          on-click = "${pkill} -USR1 -x '\\.?waybar(-wrapped)?'";
+          on-click = "${pkgs.procps}/bin/pkill -USR1 -x waybar";
         };
       };
     in
