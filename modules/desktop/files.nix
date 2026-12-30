@@ -26,7 +26,7 @@
 
         nautilus-open-any-terminal = {
           enable = true;
-          terminal = "foot";
+          terminal = "kitty";
         };
       };
 

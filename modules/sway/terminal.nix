@@ -5,12 +5,12 @@
       config,
       lib,
       pkgs,
-      vars,
       ...
     }:
     let
       font = config.stylix.fonts;
       cache = config.theme.dir;
+
       ansi = c: [
         c.base00
         c.base08
@@ -45,8 +45,10 @@
     in
     {
       key = "dotfiles#sway-terminal";
+
       imports = [ self.nixosModules.sway-core ];
-      environment.systemPackages = [ pkgs.foot ];
+
+      environment.systemPackages = [ pkgs.kitty ];
 
       theme.templates.osc = {
         out = "osc.sh";
@@ -61,47 +63,48 @@
         done
       '';
 
-      theme.templates.foot = {
-        out = "foot.ini";
-        text =
-          c:
-          let
-            colors = ''
-              alpha=${toString config.stylix.opacity.terminal}
-              foreground=${c.base05}
-              background=${c.base00}
-              regular0=${c.base00}
-              regular1=${c.base08}
-              regular2=${c.base0B}
-              regular3=${c.base0A}
-              regular4=${c.base0D}
-              regular5=${c.base0E}
-              regular6=${c.base0C}
-              regular7=${c.base05}
-              bright0=${c.base03}
-              bright1=${c.base08}
-              bright2=${c.base0B}
-              bright3=${c.base0A}
-              bright4=${c.base0D}
-              bright5=${c.base0E}
-              bright6=${c.base0C}
-              bright7=${c.base07}
-            '';
-          in
-          ''
-            [main]
-            font=${font.monospace.name}:size=${toString font.sizes.terminal}
-            pad=8x8
+      theme.templates.kitty = {
+        out = "kitty.conf";
 
-            [colors-dark]
-            ${colors}
-            [colors-light]
-            ${colors}
-          '';
+        text = c: ''
+          font_family ${font.monospace.name}
+          font_size ${toString font.sizes.terminal}
+
+          window_padding_width 0
+          background_opacity ${toString config.stylix.opacity.terminal}
+
+          foreground #${c.base05}
+          background #${c.base00}
+
+          color0 #${c.base00}
+          color1 #${c.base08}
+          color2 #${c.base0B}
+          color3 #${c.base0A}
+          color4 #${c.base0D}
+          color5 #${c.base0E}
+          color6 #${c.base0C}
+          color7 #${c.base05}
+
+          color8 #${c.base03}
+          color9 #${c.base08}
+          color10 #${c.base0B}
+          color11 #${c.base0A}
+          color12 #${c.base0D}
+          color13 #${c.base0E}
+          color14 #${c.base0C}
+          color15 #${c.base07}
+
+          cursor #${c.base05}
+          selection_foreground #${c.base00}
+          selection_background #${c.base0D}
+
+          enable_audio_bell no
+          confirm_os_window_close 0
+        '';
       };
 
       environment.etc."sway/config.d/10-terminal.conf".text = ''
-        set $term ${pkgs.foot}/bin/foot --config=${cache}/foot.ini
+        set $term ${pkgs.kitty}/bin/kitty --config ${cache}/kitty.conf
         bindsym $mod+t exec $term
       '';
     };

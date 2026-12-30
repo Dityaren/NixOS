@@ -112,12 +112,12 @@
 
         thumb_of() {
           key=$(printf '%s' "$1" | ${pkgs.coreutils}/bin/md5sum | ${pkgs.coreutils}/bin/cut -c1-16)
-          printf '%s/%s-%s.png' "$thumbs" "$key" "$(${pkgs.coreutils}/bin/stat -c %Y "$1")"
+          printf '%s/%s-%s-sq.png' "$thumbs" "$key" "$(${pkgs.coreutils}/bin/stat -c %Y "$1")"
         }
         gen() {
           t=$(thumb_of "$1")
-          [ -e "$t" ] || ${pkgs.imagemagick}/bin/magick "$1[0]" -thumbnail 480x270^ \
-            -gravity center -extent 480x270 "$t" 2>/dev/null
+          [ -e "$t" ] || ${pkgs.imagemagick}/bin/magick "$1[0]" -thumbnail 400x400^ \
+            -gravity center -extent 400x400 "$t" 2>/dev/null
         }
         export -f thumb_of gen
         export thumbs
@@ -130,12 +130,14 @@
 
         choice=$(printf '%s\n' "$files" | while IFS= read -r f; do
           printf '%s\0icon\x1f%s\n' "''${f#"$dir"/}" "$(thumb_of "$f")"
-        done | launcher -dmenu -i -show-icons -p "> " -theme-str '
-          window { width: 1000px; location: center; anchor: center; }
-          listview { columns: 3; lines: 3; fixed-columns: true; fixed-height: true; spacing: 8px; }
-          element { orientation: vertical; padding: 8px; spacing: 4px; }
-          element-icon { size: 260px; horizontal-align: 0.5; }
-          element-text { font: "${font} 10"; horizontal-align: 0.5; }
+        done | launcher -dmenu -i -show-icons -p "> " -scroll-method 1 \
+          -kb-move-char-back Control+b -kb-move-char-forward Control+f \
+          -kb-row-left Left -kb-row-right Right -theme-str '
+          window { location: center; anchor: center; width: 100%; }
+          mainbox { children: [ listview ]; padding: 12px; }
+          listview { columns: 5; lines: 1; fixed-columns: true; spacing: 12px; }
+          element { orientation: vertical; children: [ element-icon ]; padding: 4px; }
+          element-icon { size: 240px; horizontal-align: 0.5; }
         ') || exit 0
         [ -n "$choice" ] || exit 0
         exec theme-apply "$dir/$choice"

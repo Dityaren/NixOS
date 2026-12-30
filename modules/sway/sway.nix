@@ -55,7 +55,7 @@
         bindsym $mod+b splith
         bindsym $mod+v splitv
         bindsym $mod+f fullscreen toggle
-        bindsym $mod+s layout stacking
+        bindsym $mod+a layout stacking
         bindsym $mod+w layout tabbed
         bindsym $mod+e layout toggle split
 

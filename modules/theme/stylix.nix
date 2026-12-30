@@ -35,7 +35,7 @@
           };
           sizes = {
             terminal = 18;
-            applications = 11;
+            applications = 16;
             desktop = 11;
             popups = 11;
           };
