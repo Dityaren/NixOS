@@ -65,6 +65,25 @@
               echo "Created and allowed .envrc"
             '';
 
+            # man PAGE opens in nvim; plain `man` searches all pages with a preview.
+            man = ''
+              if test (count $argv) -gt 0
+                command man $argv
+                return
+              end
+
+              set -l pick (
+                command man -k . 2>/dev/null |
+                fzf --prompt="man> " --height=80% \
+                  --preview-window="right,60%,border-left" \
+                  --preview='set -l m (string match -r "^([^ ,(]+)[^(]*\(([^)]+)\)" -- {}); and env MANPAGER=cat MANWIDTH=$FZF_PREVIEW_COLUMNS man $m[3] $m[2]'
+              )
+
+              set -l m (string match -r "^([^ ,(]+)[^(]*\(([^)]+)\)" -- "$pick")
+              and command man $m[3] $m[2]
+              commandline -f repaint 2>/dev/null
+            '';
+
             fzf_file_widget = ''
               set -l selected (
                 fd \
@@ -153,6 +172,7 @@
               set -gx VISUAL nvim
 
               set -gx PAGER less
+              set -gx MANPAGER "nvim +Man!"
               set -gx LESS "-R"
 
               set -gx DEVENV_TUI false
@@ -181,11 +201,6 @@
             {
               name = "autopair";
               src = pkgs.fishPlugins.autopair.src;
-            }
-
-            {
-              name = "colored-man-pages";
-              src = pkgs.fishPlugins.colored-man-pages.src;
             }
 
             {
