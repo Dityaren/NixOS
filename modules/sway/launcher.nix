@@ -26,8 +26,8 @@
         }
 
         window {
-          location: south;
-          anchor: south;
+          location: north;
+          anchor: north;
           width: 470px;
           background-color: @bg;
           border: 0;

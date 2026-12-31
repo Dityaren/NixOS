@@ -14,7 +14,7 @@
 
       waybarConfig = {
         layer = "top";
-        position = "bottom";
+        position = "top";
         height = 36;
         spacing = 0;
 
