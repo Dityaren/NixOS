@@ -6,6 +6,7 @@
       ./_hardware.nix
       ./_configuration.nix
       self.nixosModules.profile-sway-full
+      self.nixosModules.greeter
       self.nixosModules.nvidia
       self.nixosModules.bluetooth
       self.nixosModules.ideapad-conservative-mode
